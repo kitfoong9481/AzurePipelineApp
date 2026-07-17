@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Install App</title>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+
+    const manifest = params.get("manifest") || "";
+    const artifact = params.get("artifact") || "";
+    const installUrlParam = params.get("installUrl") || "";
+
+    const installUrl = installUrlParam || (
+      manifest
+        ? "itms-services://?action=download-manifest&url=" + encodeURIComponent(manifest)
+        : ""
+    );
+
+    function isIOS() {
+      return /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    }
+
+    window.onload = function () {
+      if (!artifact) {
+        document.body.innerHTML = "<h2>Missing artifact URL</h2>";
+        return;
+      }
+
+      if (!isIOS() || !installUrl) {
+        window.location.href = artifact;
+        return;
+      }
+
+      window.location.href = installUrl;
+
+      const fallbackTimer = setTimeout(function () {
+        window.location.href = artifact;
+      }, 2000);
+
+      document.addEventListener("visibilitychange", function onVisibilityChange() {
+        if (document.hidden) {
+          clearTimeout(fallbackTimer);
+          document.removeEventListener("visibilitychange", onVisibilityChange);
+        }
+      });
+    };
+  </script>
+</head>
+<body>
+  <h2>Preparing installation...</h2>
+  <p>If nothing happens, <a id="fallback">click here</a>.</p>
+  <script>
+    const p = new URLSearchParams(window.location.search);
+    document.getElementById("fallback").href = p.get("artifact") || "#";
+  </script>
+</body>
+</html>
